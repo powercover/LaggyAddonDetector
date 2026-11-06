@@ -7,7 +7,7 @@ from pathlib import Path
 from lupa import lua51
 
 ROOT = Path(__file__).resolve().parents[1]
-SCENARIOS = ["session", "migration", "badsettings", "noprofiler", "quietlogin", "problemlogin"]
+SCENARIOS = ["session", "migration", "badsettings", "noprofiler", "forever", "logo", "nologomotion", "quietlogin", "problemlogin"]
 
 
 def syntax_check(lua):

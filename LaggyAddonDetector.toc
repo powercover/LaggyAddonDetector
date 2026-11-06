@@ -1,13 +1,12 @@
-## Interface: 120100, 120105
+## Interface: 120100, 120105, 16001
 ## Title: Laggy Addon Detector
 ## Notes: Finds the addon behind lag and stutter: live CPU per frame, slow frames and who caused them, memory growth.
 ## Author: powercover
-## Version: 2.0.0
+## Version: 2.1.0
 ## X-License: All Rights Reserved
 ## X-Curse-Project-ID: 1697012
 ## X-Wago-ID: rN4rWwKD
 ## SavedVariables: LaggyAddonDetectorDB
-## AllowLoadGameType: mainline
 ## Category: Performance
 ## Category-deDE: Leistung
 ## Category-esES: Rendimiento
@@ -29,6 +28,7 @@ Utils.lua
 Profiler.lua
 Memory.lua
 SpikeWatch.lua
+Logo.lua
 Window.lua
 Popup.lua
 Overlay.lua

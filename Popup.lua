@@ -137,17 +137,15 @@ local function Build()
 	button:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
 
 	-- The icon is round with its own rim, so it fills the button with no border around it.
-	local icon = button:CreateTexture(nil, "ARTWORK")
-	icon:SetAllPoints(button)
-	icon:SetTexture(Utils.ICON)
-	button.icon = icon
+	local logo = ns.Logo.New(button)
+	logo.still:SetAllPoints(button)
 
 	-- Pressed, the icon darkens a little.
 	button:SetScript("OnMouseDown", function()
-		icon:SetVertexColor(0.72, 0.72, 0.72)
+		ns.Logo.SetShade(logo, 0.72)
 	end)
 	button:SetScript("OnMouseUp", function()
-		icon:SetVertexColor(1, 1, 1)
+		ns.Logo.SetShade(logo, 1)
 	end)
 	button:SetScript("OnClick", function(_, mouseButton)
 		HidePopup()

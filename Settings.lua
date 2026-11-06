@@ -39,14 +39,16 @@ local function Gap(height)
 	cursor = cursor + (height or 8)
 end
 
-local function Header(text)
+local function Header(text, iconName)
 	Gap(10)
+	local icon = Utils.Icon(content, iconName, 16, C.dim)
+	Place(icon, max(16, Utils.FontHeight("Normal")))
 	local label = Utils.FontString(content, "Normal")
+	label:SetPoint("LEFT", icon, "RIGHT", 6, 0)
 	label:SetText(text)
-	Place(label, Utils.FontHeight("Normal"))
 	local rule = Utils.Pixel(content, "BORDER", C.line)
 	rule:SetHeight(1)
-	rule:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -4)
+	rule:SetPoint("TOPLEFT", icon, "BOTTOMLEFT", 0, -3)
 	rule:SetPoint("RIGHT", content, "RIGHT", -PAD, 0)
 	Gap(4)
 end
@@ -298,7 +300,7 @@ local function BuildContent()
 	Place(title, Utils.FontHeight("HighlightLarge"))
 	Note(L["Finds the addons behind lag and stutter: live CPU per frame, slow frames and who caused them, and memory growth."])
 
-	Header(L["Measuring"])
+	Header(L["Measuring"], "Gauge")
 	Choice(L["Refresh the window every"], Seconds({ 0.5, 1, 2, 5 }), function()
 		return DB().refreshRate
 	end, function(value)
@@ -345,7 +347,7 @@ local function BuildContent()
 		Window()
 	end, { tip = L["The only colour the addon uses: a number over one of your thresholds."] })
 
-	Header(L["Slow frame log"])
+	Header(L["Slow frame log"], "Spike")
 	Check(L["Watch for slow frames in the background"], function()
 		return DB().spikeWatch
 	end, function(value)
@@ -387,7 +389,7 @@ local function BuildContent()
 		end, confirm = true },
 	})
 
-	Header(L["Report at login"])
+	Header(L["Report at login"], "Chat")
 	Choice(L["After logging in or reloading"], {
 		{ "off", L["Say nothing"] },
 		{ "problems", L["Report only problems"] },
@@ -398,7 +400,7 @@ local function BuildContent()
 		DB().loginReport = value
 	end, { tip = L["A short report in chat about 25 seconds after the loading screen, from steady play: addons whose CPU stayed over your threshold, and those that made slow frames once start-up was over. With \"Report only problems\" it says nothing when all is well."] })
 
-	Header(L["On-screen stats"])
+	Header(L["On-screen stats"], "Screen")
 	Check(L["Show live stats on screen"], OverlayOn, function(value)
 		DB().overlay.enabled = value
 		ApplyOverlay()
@@ -463,7 +465,7 @@ local function BuildContent()
 		end, needsOverlay)
 	end
 
-	Header(L["Minimap and data bars"])
+	Header(L["Minimap and data bars"], "Pin")
 	Check(L["Show the minimap button"], function()
 		return DB().minimap.show
 	end, function(value)
@@ -493,7 +495,7 @@ local function BuildContent()
 		ns.Popup.ResetPosition()
 	end } })
 
-	Header(L["Window"])
+	Header(L["Window"], "Window")
 	Slide(L["Text size"], -3, 5, 1, function()
 		return DB().fontSize
 	end, function(value)
@@ -503,11 +505,17 @@ local function BuildContent()
 	end, function(value)
 		return value > 0 and "+" .. value or tostring(value)
 	end)
+	Check(L["Move the logo"], function()
+		return DB().logoMotion
+	end, function(value)
+		DB().logoMotion = value
+		ns.Logo.Apply()
+	end, { tip = L["In the window and on the minimap: a calm trace, and a spike when a slow frame is logged. The game plays it, so no addon code runs for it."] })
 	Buttons({ { L["Reset size and position"], function()
 		ns.Window.ResetGeometry()
 	end } })
 
-	Header(L["Tools"])
+	Header(L["Tools"], "Wrench")
 	Buttons({
 		{ L["Open the window"], function()
 			ns.Window.Show("addons")
@@ -534,7 +542,7 @@ local function BuildContent()
 	end, confirm = true } })
 	Note(L["Resetting keeps the slow frame log."])
 
-	Header(L["About"])
+	Header(L["About"], "Info")
 	Note(format(L["Version %s by %s."], Utils.Metadata(addonName, "Version") or "?", Utils.Metadata(addonName, "Author") or "powercover"))
 	Note(L["/lad opens the window. /lad help lists every command."])
 	Note(L["CPU figures come from the game's own addon profiler, the same numbers the AddOns list shows. It measures only addon code, never Blizzard's own interface, and starts over on every reload."])

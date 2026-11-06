@@ -46,6 +46,7 @@ local DEFAULTS = {
 	compartment = true,
 	broker = true,
 	fontSize = 0,
+	logoMotion = true,
 	debug = false,
 }
 
@@ -279,6 +280,7 @@ local function ApplyAll()
 	ns.Popup.Apply()
 	ns.Popup.ApplyCompartment()
 	ns.Popup.ApplyBroker()
+	ns.Logo.Apply()
 	ns.Overlay.Apply()
 	ns.Window.Refresh()
 	ns.Settings.Refresh()
@@ -308,6 +310,7 @@ local function PrintHelp()
 	Utils.Line("/lad mem - " .. L["scan memory now"])
 	Utils.Line("/lad config - " .. L["settings"])
 	Utils.Line("/lad perf - " .. L["what this addon costs"])
+	Utils.Line("/lad logo - " .. L["play the logo's spike once"])
 	Utils.Line("/lad debug - " .. L["debug mode, and the errors the addon caught"])
 	Utils.Line("/lad reset - " .. L["reset settings (keeps the log)"])
 end
@@ -341,6 +344,10 @@ local function HandleSlash(message)
 	elseif command == "stats" or command == "overlay" then
 		ns.Overlay.Toggle()
 		Utils.Print(ns.db.overlay.enabled and L["On-screen stats on."] or L["On-screen stats off."])
+	elseif command == "logo" then
+		if not ns.Logo.PlaySpike() then
+			Utils.Print(L["The logo isn't moving: it's off in the settings, or no logo is on screen."])
+		end
 	elseif command == "mem" or command == "memory" then
 		if M.Scan() then
 			Utils.Print(format(L["Memory scanned in %.1f ms. Lua memory: %s."], M.lastCost, Utils.Memory(collectgarbage("count"))))

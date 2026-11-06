@@ -325,12 +325,51 @@ for _, method in ipairs(noops) do
 	Widget[method] = function() end
 end
 
+-- A texture of this addon's has to exist: the game shows a green square for a missing one.
+function Widget:SetTexture(path)
+	local file = type(path) == "string" and path:match("^Interface\\AddOns\\LaggyAddonDetector\\(.+)$")
+	if file then
+		local handle = io.open(ROOT .. "/" .. file:gsub("\\", "/") .. ".tga", "rb")
+		if not handle then
+			error("no such texture: " .. path, 2)
+		end
+		handle:close()
+	end
+end
+
 function Widget:IsEnabled()
 	return true
 end
 
 function Widget:CreateTexture()
 	return NewWidget("Texture", nil, self)
+end
+
+-- Animations: enough to tell what's playing. A test ends one with WOW.Finish.
+function Widget:CreateAnimationGroup()
+	return NewWidget("AnimationGroup", nil, self)
+end
+function Widget:CreateAnimation(kind)
+	if WOW.NoFlipbook and kind == "FlipBook" then
+		error("Invalid animation type: " .. kind)
+	end
+	return NewWidget("Animation", nil, self)
+end
+function Widget:Play()
+	self.playing = true
+end
+function Widget:Stop()
+	self.playing = false
+end
+function Widget:IsPlaying()
+	return self.playing == true
+end
+for _, method in ipairs({ "SetLooping", "SetDuration", "SetFlipBookRows", "SetFlipBookColumns", "SetFlipBookFrames" }) do
+	Widget[method] = function() end
+end
+function WOW.Finish(group)
+	group.playing = false
+	group:Fire("OnFinished")
 end
 function Widget:CreateFontString()
 	return NewWidget("FontString", nil, self)

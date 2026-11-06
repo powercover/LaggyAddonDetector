@@ -8,6 +8,7 @@ local format, floor, abs, max, min = string.format, math.floor, math.abs, math.m
 
 Utils.TITLE = "Laggy Addon Detector"
 Utils.ICON = "Interface\\AddOns\\LaggyAddonDetector\\Icon"
+Utils.ICONS = "Interface\\AddOns\\LaggyAddonDetector\\Media\\Icons\\"
 
 -- One neutral palette. The only signal colour is `warn`: a number over one of the player's
 -- thresholds (and that can be turned off in the settings).
@@ -351,6 +352,16 @@ function Utils.Pixel(parent, layer, color, alpha)
 	return texture
 end
 
+-- A small icon from Media/Icons. They're white, so they take the colour of the text beside them.
+function Utils.Icon(parent, name, size, color)
+	local icon = parent:CreateTexture(nil, "ARTWORK")
+	icon:SetTexture(Utils.ICONS .. name)
+	icon:SetSize(size or 14, size or 14)
+	color = color or C.text
+	icon:SetVertexColor(color[1], color[2], color[3])
+	return icon
+end
+
 -- A 1px border around `target` (default `parent`), drawn on `parent`.
 function Utils.Border(parent, color, target)
 	target = target or parent
@@ -387,9 +398,9 @@ function Utils.Panel(frame)
 	Utils.Border(frame, C.line)
 end
 
--- A flat button: dark fill, 1px border, a soft glow on hover. :SetText / :GetText / :GetFontString
--- work as on Blizzard's buttons.
-function Utils.Button(parent, text, width, height)
+-- A flat button: dark fill, 1px border, a soft glow on hover, an icon on the left if `iconName` names
+-- one. :SetText / :GetText / :GetFontString work as on Blizzard's buttons.
+function Utils.Button(parent, text, width, height, iconName)
 	local button = CreateFrame("Button", nil, parent)
 	button:SetSize(width or 100, height or 22)
 	local back = Utils.Pixel(button, "BACKGROUND", C.cell)
@@ -398,9 +409,17 @@ function Utils.Button(parent, text, width, height)
 	local glow = Utils.Pixel(button, "HIGHLIGHT", { 1, 1, 1 }, 0.07)
 	glow:SetAllPoints()
 	local label = Utils.FontString(button, "HighlightSmall")
-	label:SetPoint("LEFT", 8, 0)
-	label:SetPoint("RIGHT", -8, 0)
-	label:SetJustifyH("CENTER")
+	local icon = iconName and Utils.Icon(button, iconName, 14) or nil
+	local inset = icon and 26 or 8
+	local function Place(y)
+		if icon then
+			icon:SetPoint("LEFT", 7, y)
+		end
+		label:SetPoint("LEFT", inset, y)
+		label:SetPoint("RIGHT", -8, y)
+	end
+	Place(0)
+	label:SetJustifyH(icon and "LEFT" or "CENTER")
 	function button:SetText(value)
 		label:SetText(value)
 	end
@@ -412,17 +431,15 @@ function Utils.Button(parent, text, width, height)
 	end
 	-- Wide enough for its label, at least `minimum`.
 	function button:FitWidth(minimum)
-		self:SetWidth(max(minimum or 0, math.ceil(label:GetStringWidth() + 20)))
+		self:SetWidth(max(minimum or 0, math.ceil(label:GetStringWidth() + inset + 12)))
 	end
 	button:SetScript("OnMouseDown", function(self)
 		if self:IsEnabled() then
-			label:SetPoint("LEFT", 8, -1)
-			label:SetPoint("RIGHT", -8, -1)
+			Place(-1)
 		end
 	end)
 	button:SetScript("OnMouseUp", function()
-		label:SetPoint("LEFT", 8, 0)
-		label:SetPoint("RIGHT", -8, 0)
+		Place(0)
 	end)
 	button:SetText(text or "")
 	return button

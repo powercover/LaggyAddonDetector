@@ -1,11 +1,13 @@
 <div align="center">
 
+<img src="Listing/emblem.gif" alt="" width="200">
+
 # Laggy Addon Detector
 
 **Find the addon behind the stutter.**
 
-![Game version](https://img.shields.io/badge/WoW-Retail%2012.1%20(Midnight)-1f6fb2)
-![Addon version](https://img.shields.io/badge/version-2.0.0-d9a633)
+![Game version](https://img.shields.io/badge/WoW-Retail%2012.1%20%7C%20Forever-1f6fb2)
+![Addon version](https://img.shields.io/badge/version-2.1.0-d9a633)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-3c9a5f)
 ![License](https://img.shields.io/badge/license-all%20rights%20reserved-555555)
 
@@ -77,6 +79,9 @@ settings, which moves the stats to that edge of the screen.
 
 ## Minimap button, addon compartment and data bars
 
+The logo on the button and in the window runs a calm trace, and spikes when a slow frame is logged.
+The game plays it, so no addon code runs for it. **Move the logo** in the settings turns it off.
+
 Hover for the UI's cost right now: frame rate, addons' CPU, Lua memory, the five busiest addons and
 the latest slow frame.
 
@@ -105,6 +110,7 @@ Panel, ChocolateBar...) when one of them has loaded LibDataBroker. Nothing is bu
 | `/lad mem` | Scan memory now |
 | `/lad config` | Settings |
 | `/lad perf` | What this addon costs |
+| `/lad logo` | Play the logo's spike once |
 | `/lad debug` | Debug mode, and the errors the addon caught |
 | `/lad reset` | Reset settings (the log is kept) |
 
@@ -123,7 +129,7 @@ Options → AddOns → Laggy Addon Detector, or right-click the minimap button.
 | Report at login | Say nothing, only problems (default), or always |
 | On-screen stats | Show, move, reset position, lock, background, layout, anchor, size, update rate, which items |
 | Minimap and data bars | Minimap button, lock it, addon compartment entry, data bar feed |
-| Window | Text size, reset size and position |
+| Window | Text size, move the logo, reset size and position |
 | Tools | Open, report, scan memory, the addon's own cost, debug mode, reset |
 
 Settings are saved for your whole account.
@@ -144,7 +150,7 @@ memory scan.
 ## How the numbers work
 
 - **CPU** comes from the game's addon profiler (`C_AddOnProfiler`), the same numbers the AddOns
-  list shows. It's always on in retail and needs no console settings. It measures only addon code,
+  list shows. It's always on, in Retail and in WoW Forever, and needs no console settings. It measures only addon code,
   never Blizzard's own interface, and starts over on every reload.
 - **Slow frames** are the profiler's per-addon counts of frames over each threshold. The table and
   the summary count from the end of the login loading screen, so start-up work doesn't count as
@@ -167,7 +173,8 @@ Install it with the CurseForge app or the Wago app, or download it from
 
 1. Download `LaggyAddonDetector-<version>.zip` from the
    [latest release](https://github.com/powercover/LaggyAddonDetector/releases/latest) on GitHub.
-2. Extract it into `World of Warcraft/_retail_/Interface/AddOns/`, so the `.toc` file ends up at
+2. Extract it into `World of Warcraft/_retail_/Interface/AddOns/` (for WoW Forever, `_forever_`
+   instead of `_retail_`), so the `.toc` file ends up at
    `Interface/AddOns/LaggyAddonDetector/LaggyAddonDetector.toc`.
 3. Restart the game and make sure **Laggy Addon Detector** is enabled in the AddOns list.
 
@@ -192,12 +199,14 @@ Plain Lua, no libraries.
 | `Memory.lua` | Memory scans, growth and the Lua heap |
 | `SpikeWatch.lua` | The background slow frame watch and its log |
 | `Window.lua` | The main window: summary, table, detail pane, log |
+| `Logo.lua` | The moving logo: calm, and a spike when a slow frame is logged |
 | `Popup.lua` | Minimap button, popup, addon compartment and data bar feed |
 | `Overlay.lua` | On-screen stats |
 | `Settings.lua` | The options page |
 | `Core.lua` | Saved settings, events, chat commands, key bindings, reports |
 | `Bindings.xml` | Key bindings |
-| `Icon.tga` | The icon, drawn by `tools/make_icon.py` |
+| `Icon.tga`, `Media/Logo*.tga` | The logo and its flipbooks, drawn by `tools/make_icon.py`, which also draws the animated one for the project pages |
+| `Media/Icons` | The window's small icons, drawn by `tools/make_icons.py` |
 
 ### Tests
 

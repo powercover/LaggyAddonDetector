@@ -1,3 +1,12 @@
+# Laggy Addon Detector 2.1.0
+
+- **WoW Forever.** One addon for Retail and WoW Forever.
+- **Icons in the window.** The tabs, buttons, summary and settings sections have small one-colour
+  icons, so things are easier to find at a glance. They take the colour of the text beside them.
+- **A new logo that moves.** The same scope, redrawn. On the minimap and in the window its trace
+  runs calm, and spikes only when a slow frame is logged. The game plays it, so no addon code runs
+  for it. `/lad logo` plays the spike; **Move the logo** in the settings turns the motion off.
+
 # Laggy Addon Detector 2.0.0
 
 A rewrite, focused on finding stutter and on costing as little as possible itself.

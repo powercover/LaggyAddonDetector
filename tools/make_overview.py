@@ -84,6 +84,22 @@ class Canvas:
 
 c = Canvas()
 
+
+def glyph(name, x, y, size, color):
+    """One of the addon's own small icons, tinted as the game tints it."""
+    alpha = Image.open(ROOT / "Media" / "Icons" / f"{name}.tga").getchannel("A")
+    tinted = Image.new("RGBA", (size * K, size * K), color + (255,))
+    tinted.putalpha(alpha.resize((size * K, size * K), Image.LANCZOS))
+    c.paste(tinted, x, y)
+
+
+def icon_button(x0, y0, x1, y1, name, label, size=16):
+    """A button as Utils.Button draws it: the icon, then the label beside it."""
+    c.rect(x0, y0, x1, y1, fill=CELL, outline=LINE)
+    glyph(name, x0 + 10, (y0 + y1) / 2 - 9, 18, TEXT)
+    c.text(x0 + 36, (y0 + y1) / 2, label, size, TEXT, anchor="lm")
+
+
 # --- callouts -----------------------------------------------------------------------------------
 
 
@@ -140,11 +156,13 @@ c.line([(X0, Y0 + 51), (X1, Y0 + 51)], LINE)
 c.paste(icon.resize((30 * K, 30 * K), Image.LANCZOS), X0 + 16, Y0 + 11)
 c.text(X0 + 56, Y0 + 13, "Laggy Addon Detector", 21, TEXT, "semi")
 tab_x = X0 + 56 + c.width("Laggy Addon Detector", 21, "semi") + 34
-c.text(tab_x, Y0 + 15, "Addons", 18, TEXT)
-c.rect(tab_x - 4, Y0 + 46, tab_x + c.width("Addons", 18) + 4, Y0 + 49, fill=TEXT)
-c.text(tab_x + c.width("Addons", 18) + 30, Y0 + 15, "Slow frame log", 18, DIM)
-c.rect(X1 - 150, Y0 + 12, X1 - 52, Y0 + 40, fill=CELL, outline=LINE)
-c.text(X1 - 101, Y0 + 26, "Settings", 16, TEXT, anchor="mm")
+glyph("List", tab_x, Y0 + 16, 18, TEXT)
+c.text(tab_x + 25, Y0 + 15, "Addons", 18, TEXT)
+tab_end = tab_x + 25 + c.width("Addons", 18)
+c.rect(tab_x - 4, Y0 + 46, tab_end + 4, Y0 + 49, fill=TEXT)
+glyph("Spike", tab_end + 30, Y0 + 16, 18, DIM)
+c.text(tab_end + 55, Y0 + 15, "Slow frame log", 18, DIM)
+icon_button(X1 - 170, Y0 + 12, X1 - 52, Y0 + 40, "Gear", "Settings")
 c.line([(X1 - 34, Y0 + 17), (X1 - 18, Y0 + 33)], DIM, 2)
 c.line([(X1 - 34, Y0 + 33), (X1 - 18, Y0 + 17)], DIM, 2)
 
@@ -153,14 +171,15 @@ PAD = 16
 SY0, SY1 = Y0 + 64, Y0 + 162
 cell_w = (X1 - X0 - PAD * 2 - 36) / 4
 summary = [
-    ("Frame rate", "118 fps", "8.5 ms a frame", TEXT),
-    ("Addons' CPU a frame", "1.42 ms", "17% of each frame", TEXT),
-    ("Lua memory", "312 MB", "+420 KB/s growth", TEXT),
-    ("Frames over 50 ms", "7", "since login, last: Nameplates", WARN),
+    ("Gauge", "Frame rate", "118 fps", "8.5 ms a frame", TEXT),
+    ("Cpu", "Addons' CPU a frame", "1.42 ms", "17% of each frame", TEXT),
+    ("Memory", "Lua memory", "312 MB", "+420 KB/s growth", TEXT),
+    ("Spike", "Frames over 50 ms", "7", "since login, last: Nameplates", WARN),
 ]
-for i, (label, value, sub, color) in enumerate(summary):
+for i, (name, label, value, sub, color) in enumerate(summary):
     cx = X0 + PAD + i * (cell_w + 12)
     c.rect(cx, SY0, cx + cell_w, SY1, fill=BAND)
+    glyph(name, round(cx + cell_w - 32), SY0 + 10, 20, DIM)
     c.text(cx + 14, SY0 + 10, label, 16, DIM)
     c.text(cx + 14, SY0 + 32, value, 30, color, "semi")
     c.text(cx + 14, SY0 + 72, sub, 16, DIM)
@@ -168,17 +187,15 @@ for i, (label, value, sub, color) in enumerate(summary):
 # Toolbar.
 TY0, TY1 = SY1 + 14, SY1 + 52
 c.rect(X0 + PAD, TY0, X0 + PAD + 270, TY1, fill=CELL, outline=LINE)
-c.circle(X0 + PAD + 18, TY0 + 18, 7, outline=DIM, width=2)
-c.line([(X0 + PAD + 23, TY0 + 23), (X0 + PAD + 29, TY0 + 29)], DIM, 2)
+glyph("Search", X0 + PAD + 10, TY0 + 10, 18, DIM)
 c.text(X0 + PAD + 40, TY0 + 8, "Search addons", 16, FAINT)
 cbx = X0 + PAD + 290
 c.rect(cbx, TY0 + 10, cbx + 18, TY0 + 28, fill=CELL, outline=LINE)
 c.text(cbx + 28, TY0 + 8, "Only problems", 16, TEXT)
 bx = X1 - PAD
-for label in ("Report", "Scan memory", "Measure from now"):
-    w = c.width(label, 16) + 28
-    c.rect(bx - w, TY0, bx, TY1, fill=CELL, outline=LINE)
-    c.text(bx - w / 2, TY0 + 19, label, 16, TEXT, anchor="mm")
+for name, label in (("Chat", "Report"), ("Memory", "Scan memory"), ("Timer", "Measure from now")):
+    w = c.width(label, 16) + 50
+    icon_button(bx - w, TY0, bx, TY1, name, label)
     bx -= w + 10
 
 # Table.
@@ -270,10 +287,9 @@ for i, (label, value) in enumerate(hist):
     if value:
         c.rect(hx + 80, hy + 4, hx + 80 + 240 * math.log10(value + 1) / math.log10(813), hy + 15, fill=BAR)
     c.text(hx + 370, hy, str(value), 14, TEXT if value else FAINT, anchor="ra")
-for i, label in enumerate(("Disable after reload", "Put in chat")):
+for i, (name, label) in enumerate((("Power", "Disable after reload"), ("Chat", "Put in chat"))):
     by = DY0 + 44 + i * 42
-    c.rect(hx + 400, by, X1 - 22, by + 30, fill=CELL, outline=LINE)
-    c.text((hx + 400 + X1 - 22) / 2, by + 15, label, 15, TEXT, anchor="mm")
+    icon_button(hx + 400, by, X1 - 22, by + 30, name, label, 15)
 
 # Footer.
 c.text(X0 + 26, Y1 - 29, "CPU every 1 s  ·  memory every 10 s (last scan 14 ms, 6s ago)  ·  42 addons  ·  this addon 0.01 ms", 15, FAINT)
@@ -291,8 +307,9 @@ LY1 = LY0 + 50 + 36 + len(log_rows) * 34 + 14
 c.rect(LX0 - 6, LY0 - 6, LX1 + 6, LY1 + 6, fill=(8, 9, 11))
 c.rect(LX0, LY0, LX1, LY1, fill=BODY, outline=LINE)
 c.rect(LX0 + 1, LY0 + 1, LX1 - 1, LY0 + 44, fill=BAND)
-c.text(LX0 + 26, LY0 + 11, "Slow frame log", 19, TEXT, "semi")
-c.text(LX0 + 26 + c.width("Slow frame log", 19, "semi") + 20, LY0 + 13, "Watching for frames over 50 ms. 4 logged.", 16, DIM)
+glyph("Spike", LX0 + 22, LY0 + 13, 20, TEXT)
+c.text(LX0 + 50, LY0 + 11, "Slow frame log", 19, TEXT, "semi")
+c.text(LX0 + 50 + c.width("Slow frame log", 19, "semi") + 20, LY0 + 13, "Watching for frames over 50 ms. 4 logged.", 16, DIM)
 lcols = [("Time", 110), ("Addon", 250), ("Frame", 130), ("Where", 190), ("State", 170)]
 lx = LX0 + 16
 c.rect(LX0 + 12, LY0 + 54, LX1 - 12, LY0 + 86, fill=BAND)
@@ -408,10 +425,10 @@ callout(9, (OX0, OY1 + 10, OX1, OY1 + 120), "On-screen stats (optional)",
         "Drag anywhere, right-click to lock. They grow down from the top, up from the bottom.",
         (OX0 + 18 + sw / 2, STATS_BOTTOM + 14), side="top")
 callout(10, (PX0, PY1 + 16, OX1, PY1 + 146), "The minimap popup",
-        "Hover the button: the busiest addons right now and the latest slow frame. The same in the addon compartment and on data bars.",
+        "Hover the button: the busiest addons right now and the latest slow frame. The same in the addon compartment and on data bars. The button's trace spikes when a slow frame is logged.",
         (PX0 + 225, PY1 + 2), side="top")
 
-c.text(LX0, LY1 + 50, "No libraries · no class or spec theming · free on CurseForge and Wago", 18, FAINT)
+c.text(LX0, LY1 + 50, "Retail and WoW Forever · no libraries · no class or spec theming · free on CurseForge and Wago", 18, FAINT)
 
 out = c.image.resize((W, H), Image.LANCZOS)
 (ROOT / "Listing").mkdir(exist_ok=True)

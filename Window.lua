@@ -634,7 +634,7 @@ local function BuildDetail(parent)
 		d.bars[index] = bar
 	end
 
-	d.toggle = Utils.Button(d, L["Disable after reload"], 150, 22)
+	d.toggle = Utils.Button(d, L["Disable after reload"], 150, 22, "Power")
 	d.toggle:SetScript("OnClick", function()
 		if state.selected then
 			W.ToggleEnabled(state.selected)
@@ -644,7 +644,8 @@ local function BuildDetail(parent)
 		Utils.Tooltip(self, "ANCHOR_TOP", self:GetText(), L["For this character. Handy for checking whether the stutter goes away without this addon; enable it again the same way."])
 	end)
 	d.toggle:SetScript("OnLeave", GameTooltip_Hide)
-	d.chat = Utils.Button(d, L["Put in chat"], 110, 22)
+	d.chat = Utils.Button(d, L["Put in chat"], 110, 22, "Chat")
+	d.chat:FitWidth()
 	d.chat:SetScript("OnClick", function()
 		if state.selected then
 			Utils.InsertInChat(EntrySummary(state.selected))
@@ -751,7 +752,7 @@ local function PaintDetail()
 		bar.fill:SetShown(value > 0)
 	end
 	d.toggle:SetText(DisabledForNextReload(e) and L["Enable again after reload"] or L["Disable after reload"])
-	d.toggle:FitWidth(150)
+	d.toggle:FitWidth()
 end
 
 function W.Select(entry)
@@ -1134,11 +1135,19 @@ function W.Layout()
 	end
 	for _, tab in ipairs(ui.tabs) do
 		local on = tab.key == state.tab
-		Paint(tab.label, on and C.text or C.dim)
+		local color = on and C.text or C.dim
+		Paint(tab.label, color)
+		tab.icon:SetVertexColor(color[1], color[2], color[3])
 		tab.line:SetShown(on)
 	end
 	ui.markButton:SetText(P.Marked() and L["Back to since login"] or L["Measure from now"])
-	ui.markButton:FitWidth(120)
+	ui.markButton:FitWidth()
+	-- The search box gives way first when the window is narrow or a label is long.
+	local taken = ui.problems:GetWidth() + 36
+	for _, button in ipairs(ui.toolButtons) do
+		taken = taken + button:GetWidth()
+	end
+	ui.search:SetWidth(max(80, min(190, width - PAD * 2 - taken)))
 	PaintHeader()
 	W.PaintLog()
 end
@@ -1187,13 +1196,15 @@ function W.ResetGeometry()
 	end
 end
 
-local function BuildSummaryCell(parent)
+local function BuildSummaryCell(parent, iconName)
 	local cell = CreateFrame("Frame", nil, parent)
 	local back = Utils.Pixel(cell, "BACKGROUND", C.band)
 	back:SetAllPoints()
+	local icon = Utils.Icon(cell, iconName, 16, C.dim)
+	icon:SetPoint("TOPRIGHT", -8, -8)
 	cell.label = Utils.FontString(cell, "Disable")
 	cell.label:SetPoint("TOPLEFT", 10, -10)
-	cell.label:SetPoint("RIGHT", -8, 0)
+	cell.label:SetPoint("RIGHT", -28, 0)
 	cell.label:SetJustifyH("LEFT")
 	cell.value = Utils.FontString(cell, "HighlightLarge")
 	cell.value:SetPoint("TOPLEFT", cell.label, "BOTTOMLEFT", 0, -2)
@@ -1216,11 +1227,8 @@ local function BuildSearch(parent)
 	local back = Utils.Pixel(box, "BACKGROUND", C.cell)
 	back:SetAllPoints()
 	Utils.Border(box, C.line)
-	local icon = box:CreateTexture(nil, "OVERLAY")
-	icon:SetTexture("Interface\\Common\\UI-Searchbox-Icon")
-	icon:SetSize(13, 13)
-	icon:SetPoint("LEFT", 6, -1)
-	icon:SetVertexColor(C.dim[1], C.dim[2], C.dim[3])
+	local icon = Utils.Icon(box, "Search", 13, C.dim)
+	icon:SetPoint("LEFT", 6, 0)
 	box.hint = Utils.FontString(box, "Disable")
 	box.hint:SetPoint("LEFT", 22, 0)
 	box.hint:SetText(L["Search addons"])
@@ -1296,24 +1304,24 @@ local function Build()
 		SaveGeometry()
 	end)
 
-	local icon = f:CreateTexture(nil, "ARTWORK")
-	icon:SetTexture(Utils.ICON)
-	icon:SetSize(20, 20)
-	icon:SetPoint("TOPLEFT", PAD, -7)
+	local logo = ns.Logo.New(f, 20)
+	logo.still:SetPoint("TOPLEFT", PAD, -7)
 	local title = Utils.FontString(f, "Normal")
-	title:SetPoint("LEFT", icon, "RIGHT", 8, 0)
+	title:SetPoint("LEFT", logo.still, "RIGHT", 8, 0)
 	title:SetText(Utils.TITLE)
 	Paint(title, C.text)
 
 	ui.tabs = {}
 	local previous = title
-	for _, spec in ipairs({ { key = "addons", text = L["Addons"] }, { key = "log", text = L["Slow frame log"] } }) do
+	for _, spec in ipairs({ { key = "addons", text = L["Addons"], icon = "List" }, { key = "log", text = L["Slow frame log"], icon = "Spike" } }) do
 		local tab = CreateFrame("Button", nil, f)
 		tab.key = spec.key
+		tab.icon = Utils.Icon(tab, spec.icon, 14)
+		tab.icon:SetPoint("LEFT", 8, 0)
 		tab.label = Utils.FontString(tab, "HighlightSmall")
-		tab.label:SetPoint("CENTER")
+		tab.label:SetPoint("LEFT", tab.icon, "RIGHT", 5, 0)
 		tab.label:SetText(spec.text)
-		tab:SetSize(tab.label:GetStringWidth() + 20, TITLE_H - 2)
+		tab:SetSize(tab.label:GetStringWidth() + 35, TITLE_H - 2)
 		tab:SetPoint("LEFT", previous, "RIGHT", previous == title and 18 or 2, 0)
 		tab.line = Utils.Pixel(tab, "ARTWORK", C.text)
 		tab.line:SetHeight(2)
@@ -1335,8 +1343,8 @@ local function Build()
 	close:SetScript("OnClick", function()
 		f:Hide()
 	end)
-	local settings = Utils.Button(f, L["Settings"], 70, 20)
-	settings:FitWidth(70)
+	local settings = Utils.Button(f, L["Settings"], 70, 20, "Gear")
+	settings:FitWidth()
 	settings:SetPoint("RIGHT", close, "LEFT", -6, 0)
 	settings:SetScript("OnClick", function()
 		if ns.Settings then
@@ -1347,8 +1355,9 @@ local function Build()
 	-- Summary strip.
 	ui.summary = {}
 	local labels = { L["Frame rate"], L["Addons' CPU a frame"], L["Lua memory"], "" }
+	local icons = { "Gauge", "Cpu", "Memory", "Spike" }
 	for index = 1, 4 do
-		local cell = BuildSummaryCell(f)
+		local cell = BuildSummaryCell(f, icons[index])
 		cell.label:SetText(labels[index])
 		ui.summary[index] = cell
 	end
@@ -1391,15 +1400,15 @@ local function Build()
 	problems:HookScript("OnLeave", GameTooltip_Hide)
 	ui.problems = problems
 
-	local report = Utils.Button(ui.addonTools, L["Report"], 70, 22)
-	report:FitWidth(70)
+	local report = Utils.Button(ui.addonTools, L["Report"], 70, 22, "Chat")
+	report:FitWidth()
 	report:SetPoint("RIGHT", 0, 0)
 	report:SetScript("OnClick", function()
 		ns.Report()
 	end)
 	TipOn(report, L["Report"], L["A summary in chat: the busiest addons, slow frames and memory growth."])
-	local scan = Utils.Button(ui.addonTools, L["Scan memory"], 100, 22)
-	scan:FitWidth(100)
+	local scan = Utils.Button(ui.addonTools, L["Scan memory"], 100, 22, "Memory")
+	scan:FitWidth()
 	scan:SetPoint("RIGHT", report, "LEFT", -6, 0)
 	scan:SetScript("OnClick", function()
 		if not M.Scan() then
@@ -1408,7 +1417,7 @@ local function Build()
 		W.Tick()
 	end)
 	TipOn(scan, L["Scan memory"], L["Reads every addon's memory now. The game pauses for a moment while it counts, so it never runs in combat."])
-	local mark = Utils.Button(ui.addonTools, L["Measure from now"], 120, 22)
+	local mark = Utils.Button(ui.addonTools, L["Measure from now"], 120, 22, "Timer")
 	mark:SetPoint("RIGHT", scan, "LEFT", -6, 0)
 	mark:SetScript("OnClick", function()
 		if P.Marked() then
@@ -1419,35 +1428,38 @@ local function Build()
 	end)
 	TipOn(mark, L["Measure from now"], L["Counts slow frames from this moment: handy for one pull or one key. Averages and peaks still count from the last reload."])
 	ui.markButton = mark
+	ui.toolButtons = { report, scan, mark }
 
 	ui.logTools = CreateFrame("Frame", nil, ui.toolbar)
 	ui.logTools:SetAllPoints()
 	ui.logStatus = Utils.FontString(ui.logTools, "HighlightSmall")
 	ui.logStatus:SetPoint("LEFT", 2, 0)
 	ui.logStatus:SetJustifyH("LEFT")
-	local clear = Utils.Button(ui.logTools, L["Clear log"], 80, 22)
-	clear:FitWidth(80)
+	local clear = Utils.Button(ui.logTools, L["Clear log"], 80, 22, "Trash")
+	clear:FitWidth()
 	clear:SetPoint("RIGHT", 0, 0)
 	local armed = 0
 	clear:SetScript("OnClick", function(self)
 		if GetTime() - armed < 4 then
 			armed = 0
 			self:SetText(L["Clear log"])
+			self:FitWidth()
 			S.Clear()
 		else
 			armed = GetTime()
 			self:SetText(L["Click again to clear"])
-			self:FitWidth(80)
+			self:FitWidth()
 			C_Timer.After(4, function()
 				if armed > 0 and GetTime() - armed >= 4 then
 					armed = 0
 					self:SetText(L["Clear log"])
+					self:FitWidth()
 				end
 			end)
 		end
 	end)
-	local logReport = Utils.Button(ui.logTools, L["Report"], 70, 22)
-	logReport:FitWidth(70)
+	local logReport = Utils.Button(ui.logTools, L["Report"], 70, 22, "Chat")
+	logReport:FitWidth()
 	logReport:SetPoint("RIGHT", clear, "LEFT", -6, 0)
 	logReport:SetScript("OnClick", function()
 		ns.ReportSpikes(10)

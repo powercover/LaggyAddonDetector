@@ -545,6 +545,99 @@ function scenarios.noprofiler()
 	end
 end
 
+-- WoW Forever: the TOC lets it load there, and CPU, slow frames and the window still work if that
+-- game gives no per-addon memory figures.
+function scenarios.forever()
+	local toc = assert(io.open(ROOT .. "/LaggyAddonDetector.toc")):read("*a")
+	check(toc:find("## Interface:[^\n]*16001"), "the TOC names Forever's interface")
+	check(not toc:find("AllowLoadGameType", 1, true), "no game type line keeps it out of Forever")
+	UpdateAddOnMemoryUsage, GetAddOnMemoryUsage = nil, nil
+	local ns = WOW.LoadAddon(ROOT)
+	Login(ns)
+	ns.Window.Toggle()
+	WOW.Advance(2.1)
+	SlashCmdList.LAGGYADDONDETECTOR("mem")
+	ns.Report()
+	ns.PrintPerformance()
+	check(ns.Profiler.available, "CPU is still measured")
+	check(ns.SpikeWatch.Watching(), "slow frames are still watched")
+	check(not ns.Memory.Supported(), "no memory figures")
+	for _, caught in ipairs(ns.errors) do
+		check(false, "caught error: " .. caught.label .. ": " .. caught.message)
+	end
+end
+
+-- The moving logo: calm until a slow frame is really logged, then the spike once, then calm again.
+function scenarios.logo()
+	local ns = WOW.LoadAddon(ROOT)
+	Login(ns)
+	ns.Window.Toggle()
+	local logos = ns.Logo.Internals()
+	eq(#logos, 2, "a logo on the minimap button and one in the window")
+	local logo = logos[2]
+	local function State()
+		return logo.still:IsShown(), logo.calm:IsShown(), logo.spike:IsShown()
+	end
+	local still, calm, spike = State()
+	check(not still and calm and not spike, "calm while all is well")
+	check(logo.calmGroup:IsPlaying() and not logo.spikeGroup:IsPlaying(), "only the calm loop plays")
+
+	ns.Fire("SPIKE")
+	check(logo.calmGroup:IsPlaying(), "clearing the log isn't a slow frame")
+
+	ns.Fire("SPIKE", {})
+	still, calm, spike = State()
+	check(not still and not calm and spike, "a logged slow frame shows the spike")
+	check(logo.spikeGroup:IsPlaying() and not logo.calmGroup:IsPlaying(), "the spike plays")
+	ns.Logo.Apply()
+	check(logo.spikeGroup:IsPlaying(), "a playing spike is left to finish")
+
+	ns.Window.Toggle()
+	WOW.Finish(logo.spikeGroup)
+	ns.Fire("SPIKE", {})
+	check(not logo.spikeGroup:IsPlaying(), "a hidden window doesn't play an old slow frame")
+	ns.Window.Toggle()
+	still, calm, spike = State()
+	check(calm and not spike and logo.calmGroup:IsPlaying(), "calm again after the spike")
+
+	ns.db.logoMotion = false
+	ns.Logo.Apply()
+	still, calm, spike = State()
+	check(still and not calm and not spike, "the setting off leaves the still logo")
+	check(not logo.calmGroup:IsPlaying() and not logo.spikeGroup:IsPlaying(), "and nothing plays")
+	ns.Fire("SPIKE", {})
+	check(not logo.spikeGroup:IsPlaying(), "not even for a slow frame")
+
+	SlashCmdList.LAGGYADDONDETECTOR("logo")
+	check(WOW.ChatContains("The logo isn't moving"), "/lad logo says why when it can't")
+
+	ns.Logo.SetShade(logo, 0.72)
+	ns.db.logoMotion = true
+	ns.Logo.Apply()
+	check(logo.calm:IsShown(), "back on")
+	SlashCmdList.LAGGYADDONDETECTOR("logo")
+	check(logo.spikeGroup:IsPlaying(), "/lad logo plays the spike")
+	for _, caught in ipairs(ns.errors) do
+		check(false, "caught error: " .. caught.label .. ": " .. caught.message)
+	end
+end
+
+-- A game that can't play a flipbook keeps the still logo, with no error.
+function scenarios.nologomotion()
+	WOW.NoFlipbook = true
+	local ns = WOW.LoadAddon(ROOT)
+	Login(ns)
+	ns.Window.Toggle()
+	ns.Fire("SPIKE", {})
+	for _, logo in ipairs(ns.Logo.Internals()) do
+		check(logo.ready == false, "no flipbook")
+		check(logo.still:IsShown(), "the still logo stays")
+	end
+	for _, caught in ipairs(ns.errors) do
+		check(false, "caught error: " .. caught.label .. ": " .. caught.message)
+	end
+end
+
 -- All is well at login: a start-up hitch and a brief burst don't make the report speak.
 function scenarios.quietlogin()
 	WOW.SetMetric("Plater", 1, 0.2)
