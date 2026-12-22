@@ -550,6 +550,9 @@ end
 function scenarios.forever()
 	local toc = assert(io.open(ROOT .. "/LaggyAddonDetector.toc")):read("*a")
 	check(toc:find("## Interface:[^\n]*16001"), "the TOC names Forever's interface")
+	check(toc:find("## Interface:[^\n]*16002"), "the TOC names the Forever PTR's interface")
+	check(toc:find("## Interface:[^\n]*120107"), "the TOC names Retail 12.1.7")
+	check(toc:find("## Interface:[^\n]*120200"), "the TOC names Retail 12.2.0")
 	check(not toc:find("AllowLoadGameType", 1, true), "no game type line keeps it out of Forever")
 	UpdateAddOnMemoryUsage, GetAddOnMemoryUsage = nil, nil
 	local ns = WOW.LoadAddon(ROOT)
@@ -670,6 +673,60 @@ function scenarios.problemlogin()
 	WOW.Advance(20)
 	check(WOW.ChatContains("after start-up: Plater Nameplates 1"), "the steady-play slow frame is reported")
 	check(WOW.ChatContains("Busy (1.00 ms a frame or more): WeakAuras 1.60 ms"), "the busy addon is reported")
+	for _, caught in ipairs(ns.errors) do
+		check(false, "caught error: " .. caught.label .. ": " .. caught.message)
+	end
+end
+
+-- Settings in combat: the game would block opening them (the model's OpenToCategory errors), so a
+-- click waits for the fight to end, with one line in chat.
+function scenarios.combatsettings()
+	local ns = WOW.LoadAddon(ROOT)
+	Login(ns)
+	local function Said()
+		local count = 0
+		for _, line in ipairs(WOW.chat) do
+			if line:find("Settings can't open in combat", 1, true) then
+				count = count + 1
+			end
+		end
+		return count
+	end
+
+	WOW.inCombat = true
+	ns.Popup.Click("RightButton")
+	ns.Popup.Click("RightButton")
+	SlashCmdList.LAGGYADDONDETECTOR("config")
+	check(not SettingsPanel:IsShown(), "settings don't open in combat")
+	eq(Said(), 1, "one line in chat, however often it's clicked")
+	WOW.inCombat = false
+	WOW.Fire("PLAYER_REGEN_ENABLED")
+	check(SettingsPanel:IsShown(), "settings open when the fight ends")
+
+	-- Open already: a click in combat leaves them be, and nothing opens after.
+	WOW.inCombat = true
+	ns.Popup.Click("RightButton")
+	check(SettingsPanel:IsShown(), "open settings stay open in combat")
+	WOW.inCombat = false
+	WOW.Fire("PLAYER_REGEN_ENABLED")
+	ns.Popup.Click("RightButton")
+	check(not SettingsPanel:IsShown(), "out of combat a click closes them")
+
+	-- Opened some other way during the fight: the end of it doesn't close them.
+	WOW.inCombat = true
+	ns.Popup.Click("RightButton")
+	eq(Said(), 2, "a new fight, a new line")
+	WOW.inCombat = false
+	SettingsPanel:Show()
+	WOW.Fire("PLAYER_REGEN_ENABLED")
+	check(SettingsPanel:IsShown(), "still open after the fight")
+	WOW.Fire("PLAYER_REGEN_ENABLED")
+	check(SettingsPanel:IsShown(), "a later fight's end doesn't toggle them")
+
+	-- Chat on 12.x with Blizzard's deprecated files off.
+	WOW.inserted = nil
+	ns.Utils.InsertInChat("hello")
+	eq(WOW.inserted, "hello", "chat works through ChatFrameUtil")
 	for _, caught in ipairs(ns.errors) do
 		check(false, "caught error: " .. caught.label .. ": " .. caught.message)
 	end

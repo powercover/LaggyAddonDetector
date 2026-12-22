@@ -514,13 +514,14 @@ function Utils.Tooltip(owner, anchor, title, ...)
 	GameTooltip:Show()
 end
 
--- Puts `text` in the chat box: into the one being typed in, or a fresh one.
+-- Puts `text` in the chat box: into the one being typed in, or a fresh one. ChatFrameUtil first: the
+-- old global names live on only in Blizzard's deprecated files, which players can turn off.
 function Utils.InsertInChat(text)
-	local insert = ChatEdit_InsertLink or (ChatFrameUtil and ChatFrameUtil.InsertLink)
+	local insert = (ChatFrameUtil and ChatFrameUtil.InsertLink) or ChatEdit_InsertLink
 	if type(insert) == "function" and insert(text) then
 		return
 	end
-	local open = ChatFrame_OpenChat or (ChatFrameUtil and ChatFrameUtil.OpenChat)
+	local open = (ChatFrameUtil and ChatFrameUtil.OpenChat) or ChatFrame_OpenChat
 	if type(open) == "function" then
 		open(text)
 	end

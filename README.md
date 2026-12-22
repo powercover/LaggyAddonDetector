@@ -6,8 +6,8 @@
 
 **Find the addon behind the stutter.**
 
-![Game version](https://img.shields.io/badge/WoW-Retail%2012.1%20%7C%20Forever-1f6fb2)
-![Addon version](https://img.shields.io/badge/version-2.1.0-d9a633)
+![Game version](https://img.shields.io/badge/WoW-Retail%2012.1%20%7C%2012.2%20%7C%20Forever-1f6fb2)
+![Addon version](https://img.shields.io/badge/version-2.1.1-d9a633)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-3c9a5f)
 ![License](https://img.shields.io/badge/license-all%20rights%20reserved-555555)
 

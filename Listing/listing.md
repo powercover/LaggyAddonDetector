@@ -13,7 +13,7 @@ What goes on each project page. The description is the same Markdown on both:
 | Description | [description.md](description.md), as Markdown |
 | Logo | [icon-400.png](icon-400.png) (CurseForge asks for 400 x 400), or [icon-512.png](icon-512.png). For a moving logo where a site accepts one, [emblem-thumb.gif](emblem-thumb.gif) is the same loop under the 1024 KB thumbnail limit (256 x 256). `emblem.gif` is too big for that field |
 | License | All Rights Reserved |
-| Game | World of Warcraft: Retail (12.1.0 and 12.1.5, Midnight) and WoW Forever (1.60.1) |
+| Game | World of Warcraft: Retail (12.1.5, 12.1.7 and 12.2.0, Midnight) and WoW Forever (1.60.1 and 1.60.2) |
 | Source code | `https://github.com/powercover/LaggyAddonDetector` |
 | Issues | `https://github.com/powercover/LaggyAddonDetector/issues` |
 

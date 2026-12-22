@@ -636,12 +636,46 @@ function Options.Refresh()
 	end
 end
 
+local function PageShown()
+	return SettingsPanel and SettingsPanel:IsShown() and panel and panel:IsVisible()
+end
+
+-- The game blocks an addon opening its Options in combat (and names the addon in an error). A click
+-- in combat waits for the fight to end instead, with one line in chat however often it's clicked.
+local waiter
+
+local function OpenAfterCombat()
+	if not waiter then
+		waiter = CreateFrame("Frame")
+		waiter:SetScript("OnEvent", Utils.Protect("settings", function(self)
+			self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+			self.waiting = false
+			if not InCombatLockdown() and not PageShown() then
+				Settings.OpenToCategory(category:GetID())
+			end
+		end))
+	end
+	if waiter.waiting then
+		return
+	end
+	waiter.waiting = true
+	waiter:RegisterEvent("PLAYER_REGEN_ENABLED")
+	Utils.Print(L["Settings can't open in combat. They'll open when the fight ends."])
+end
+
 function Options.Open()
 	Options.Register()
 	if not category then
 		return
 	end
-	if SettingsPanel and SettingsPanel:IsShown() and panel and panel:IsVisible() then
+	if InCombatLockdown() then
+		-- Open already: Escape closes it, as the game allows in combat.
+		if not PageShown() then
+			OpenAfterCombat()
+		end
+		return
+	end
+	if PageShown() then
 		HideUIPanel(SettingsPanel)
 		return
 	end

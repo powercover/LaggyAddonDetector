@@ -1,3 +1,14 @@
+# Laggy Addon Detector 2.1.1
+
+- **Up to date.** For Retail 12.1.7 and 12.2.0, and WoW Forever 1.60.1 and its PTR (1.60.2). Every
+  game function the addon uses was checked against these versions, and none of them was removed or
+  changed.
+- **No error when opening the settings in combat.** The game doesn't let an addon open its Options
+  in combat, and named this addon in an error. Now a click in combat says so once in chat, and the
+  settings open when the fight ends.
+- **Chat works without Blizzard's old function names.** "Put in chat" now uses the game's current
+  chat functions, so it keeps working if the deprecated ones are turned off or removed.
+
 # Laggy Addon Detector 2.1.0
 
 - **WoW Forever.** One addon for Retail and WoW Forever.

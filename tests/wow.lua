@@ -727,10 +727,17 @@ end
 function HideUIPanel(frame)
 	frame:Hide()
 end
-function ChatEdit_InsertLink(text)
-	WOW.inserted = text
-	return true
-end
+-- Chat as 12.x has it with Blizzard's deprecated files off: no ChatEdit_InsertLink or
+-- ChatFrame_OpenChat.
+ChatFrameUtil = {
+	InsertLink = function(text)
+		WOW.inserted = text
+		return true
+	end,
+	OpenChat = function(text)
+		WOW.inserted = text
+	end,
+}
 
 AddonCompartmentFrame = {
 	registeredAddons = { { text = "Laggy Addon Detector" }, { text = "Other" } },
@@ -753,6 +760,8 @@ function Settings.RegisterCanvasLayoutCategory(frame, name)
 end
 function Settings.RegisterAddOnCategory() end
 function Settings.OpenToCategory(id)
+	-- The game blocks this for addons in combat (ADDON_ACTION_BLOCKED, OpenSettingsPanel).
+	assert(not WOW.inCombat, "ADDON_ACTION_BLOCKED: OpenSettingsPanel() in combat")
 	SettingsPanel:Show()
 	categories[id].frame:Show()
 end
